@@ -6,6 +6,7 @@ import { CANTIDAD_DESARROLLO_ACTIVA, PESO_OBJETIVO_INDIVIDUAL, PESO_TOTAL_INDIVI
 import { CANTIDAD_OBJETIVOS_DESEMPENO } from "@/server/services/calculo-notas";
 import type { ObjetivoVista } from "@/server/services/objetivos.service";
 import { formatearPuntos } from "@/lib/avance";
+import { LARGO_MAX } from "@/lib/largos-objetivo";
 import { accionProponerObjetivos } from "./actions";
 
 type FilaDesempeno = {
@@ -158,6 +159,7 @@ function TarjetaDesempeno({
             <textarea
               value={fila.descripcion}
               onChange={(e) => onCambiar("descripcion", e.target.value)}
+              maxLength={LARGO_MAX.descripcion}
               placeholder="¿Qué se busca lograr con este objetivo?"
               rows={3}
               className={`resize-y ${estiloInput}`}
@@ -168,6 +170,7 @@ function TarjetaDesempeno({
             <textarea
               value={fila.acciones}
               onChange={(e) => onCambiar("acciones", e.target.value)}
+              maxLength={LARGO_MAX.evidencias}
               placeholder="¿Qué evidencias soportarán el cumplimiento? Documentos, informes, enlaces…"
               rows={3}
               className={`resize-y ${estiloInput}`}
@@ -180,6 +183,7 @@ function TarjetaDesempeno({
           <input
             value={fila.nombreIndicador}
             onChange={(e) => onCambiar("nombreIndicador", e.target.value)}
+            maxLength={LARGO_MAX.nombreIndicador}
             placeholder="ej. Proyectos de inversión concretados"
             className={estiloInput}
           />
@@ -194,6 +198,7 @@ function TarjetaDesempeno({
           <textarea
             value={fila.indicador}
             onChange={(e) => onCambiar("indicador", e.target.value)}
+            maxLength={LARGO_MAX.formula}
             placeholder="Cómo se calcula el indicador: fórmula, periodicidad…"
             rows={4}
             className={`resize-y ${estiloInput}`}
@@ -205,6 +210,7 @@ function TarjetaDesempeno({
           <input
             value={fila.meta}
             onChange={(e) => onCambiar("meta", e.target.value)}
+            maxLength={LARGO_MAX.meta}
             placeholder="ej. 47, o N/A"
             className={estiloInput}
           />
@@ -215,6 +221,7 @@ function TarjetaDesempeno({
           <input
             value={fila.linkRepositorio}
             onChange={(e) => onCambiar("linkRepositorio", e.target.value)}
+            maxLength={LARGO_MAX.link}
             placeholder="Carpeta donde se guardarán las evidencias"
             className={estiloInput}
           />

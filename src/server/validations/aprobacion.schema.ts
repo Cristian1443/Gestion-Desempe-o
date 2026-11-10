@@ -1,16 +1,28 @@
 import { z } from "zod";
 import { CODIGOS_LINEA_ESTRATEGICA } from "@/lib/lineas-estrategicas";
+import { LARGO_MAX } from "@/lib/largos-objetivo";
 import { CANTIDAD_DESARROLLO_ACTIVA, PESO_TOTAL_INDIVIDUALES } from "@/lib/objetivos-config";
 import { CANTIDAD_OBJETIVOS_DESEMPENO } from "@/server/services/calculo-notas";
 
+const largoMax = (campo: string, max: number) => `${campo} no puede tener más de ${max} caracteres.`;
+
 const camposComunesObjetivoIndividual = {
-  descripcion: z.string().min(1, "La descripción es obligatoria.").max(2000),
-  acciones: z.string().min(1, "Las evidencias son obligatorias.").max(2000),
-  indicador: z.string().min(1, "La fórmula del indicador es obligatoria.").max(300),
+  descripcion: z
+    .string()
+    .min(1, "La descripción es obligatoria.")
+    .max(LARGO_MAX.descripcion, largoMax("La descripción", LARGO_MAX.descripcion)),
+  acciones: z
+    .string()
+    .min(1, "Las evidencias son obligatorias.")
+    .max(LARGO_MAX.evidencias, largoMax("Las evidencias", LARGO_MAX.evidencias)),
+  indicador: z
+    .string()
+    .min(1, "La fórmula del indicador es obligatoria.")
+    .max(LARGO_MAX.formula, largoMax("La fórmula del indicador", LARGO_MAX.formula)),
   linkRepositorio: z
     .string()
     .trim()
-    .max(500)
+    .max(LARGO_MAX.link, largoMax("El link del repositorio", LARGO_MAX.link))
     .optional()
     .transform((v) => (v ? v : undefined)),
 };
@@ -18,8 +30,16 @@ const camposComunesObjetivoIndividual = {
 export const objetivoDesempenoSchema = z.object({
   ...camposComunesObjetivoIndividual,
   tipoIndividual: z.literal("DESEMPENO"),
-  nombreIndicador: z.string().trim().min(1, "El indicador es obligatorio.").max(300),
-  meta: z.string().trim().min(1, "La meta es obligatoria.").max(500),
+  nombreIndicador: z
+    .string()
+    .trim()
+    .min(1, "El indicador es obligatorio.")
+    .max(LARGO_MAX.nombreIndicador, largoMax("El indicador", LARGO_MAX.nombreIndicador)),
+  meta: z
+    .string()
+    .trim()
+    .min(1, "La meta es obligatoria.")
+    .max(LARGO_MAX.meta, largoMax("La meta", LARGO_MAX.meta)),
   // Por defecto 25 %, pero la persona lo puede cambiar; entre las 4 metas la suma debe ser 100 %.
   peso: z
     .number({ invalid_type_error: "El peso debe ser un número." })

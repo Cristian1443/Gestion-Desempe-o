@@ -122,3 +122,22 @@ describe("indicador (nombre) de los objetivos individuales", () => {
     if (!r.success) expect(r.error.issues[0]?.message).toBe("El indicador es obligatorio.");
   });
 });
+
+describe("largo de los textos de una meta", () => {
+  it("acepta una fórmula larga (más de 300 caracteres) y un link largo de SharePoint", () => {
+    const formula = "Resultado consolidado: ((# de actividades ejecutadas SG-SST + # actividades PIGA ejecutadas) / (# de actividades definidas en el plan de trabajo SG-SST + # actividades PIGA definidas en el plan de trabajo)) ".repeat(3);
+    expect(formula.length).toBeGreaterThan(300);
+    const objetivos = desempeno(4).map((o, i) =>
+      i === 0 ? { ...o, indicador: formula, linkRepositorio: "https://investinbogota.sharepoint.com/sites/Oficina/Forms/AllItems.aspx?id=" + "%2Fsites%2FOficina".repeat(40) } : o,
+    );
+    expect(proponerObjetivosSchema.safeParse({ objetivos }).success).toBe(true);
+  });
+
+  it("si se pasa del máximo, el mensaje está en español y dice qué campo es", () => {
+    const largo = "x".repeat(3001);
+    const objetivos = desempeno(4).map((o, i) => (i === 0 ? { ...o, indicador: largo } : o));
+    const r = proponerObjetivosSchema.safeParse({ objetivos });
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error.issues[0]?.message).toBe("La fórmula del indicador no puede tener más de 3000 caracteres.");
+  });
+});
