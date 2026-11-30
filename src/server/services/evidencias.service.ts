@@ -10,12 +10,17 @@ export class ErrorEvidencia extends Error {
 }
 
 // "Acciones realizadas": lo que el colaborador cuenta que hizo, un texto por objetivo
-// individual y por seguimiento. Solo se escribe ANTES de cada seguimiento, para que el
-// jefe lo tenga a la mano cuando lo haga: la ventana está abierta desde que termina el
-// seguimiento anterior (o desde el inicio del periodo) hasta que empieza el siguiente.
-// Mientras un seguimiento está en curso, o cuando ya no quedan más, está cerrada.
+// individual y por seguimiento. Se escribe desde que termina el seguimiento anterior (o desde
+// que se aprueba la meta) y se puede seguir escribiendo y corrigiendo MIENTRAS el seguimiento
+// siga en curso, para que el jefe lo tenga a la mano. Cuando ese seguimiento termina y aún no
+// empieza otro, o no quedan más seguimientos, la ventana está cerrada.
 export type VentanaEvidencia =
-  | { abierta: true; seguimiento: { id: string; numero: number; fechaInicio: Date; fechaFin: Date } }
+  | {
+      abierta: true;
+      // true si el seguimiento ya empezó (se puede escribir hasta que termine).
+      enCurso: boolean;
+      seguimiento: { id: string; numero: number; fechaInicio: Date; fechaFin: Date };
+    }
   | { abierta: false; motivo: string };
 
 export function ventanaEvidencia(
@@ -23,16 +28,11 @@ export function ventanaEvidencia(
 ): VentanaEvidencia {
   const { seguimientoEnCurso, proximoSeguimiento } = franjas;
 
-  if (seguimientoEnCurso) {
-    return {
-      abierta: false,
-      motivo: `El seguimiento ${seguimientoEnCurso.numero} está en curso: las acciones realizadas se registran antes de cada seguimiento.`,
-    };
-  }
+  if (seguimientoEnCurso) return { abierta: true, enCurso: true, seguimiento: seguimientoEnCurso };
   if (!proximoSeguimiento) {
     return { abierta: false, motivo: "No quedan seguimientos programados en este periodo." };
   }
-  return { abierta: true, seguimiento: proximoSeguimiento };
+  return { abierta: true, enCurso: false, seguimiento: proximoSeguimiento };
 }
 
 export function textoVentanaCerrada(ventana: Extract<VentanaEvidencia, { abierta: false }>): string {
@@ -41,10 +41,12 @@ export function textoVentanaCerrada(ventana: Extract<VentanaEvidencia, { abierta
 
 export function textoVentanaAbierta(ventana: Extract<VentanaEvidencia, { abierta: true }>): string {
   const { numero, fechaInicio, fechaFin } = ventana.seguimiento;
-  return `Cuéntanos qué hiciste antes del seguimiento ${numero} (del ${formatearFecha(fechaInicio)} al ${formatearFecha(fechaFin)}).`;
+  return ventana.enCurso
+    ? `El seguimiento ${numero} está en curso: cuéntanos qué hiciste. Puedes escribir y corregir hasta el ${formatearFecha(fechaFin)}.`
+    : `Cuéntanos qué hiciste antes del seguimiento ${numero} (del ${formatearFecha(fechaInicio)} al ${formatearFecha(fechaFin)}).`;
 }
 
-// Guarda (o corrige) las evidencias de un objetivo propio para el próximo seguimiento.
+// Guarda (o corrige) las acciones realizadas de un objetivo propio para el seguimiento en curso o el próximo.
 export async function guardarEvidencia(input: { usuarioId: string; objetivoId: string; texto: string }) {
   const objetivo = await db.objetivo.findUnique({
     where: { id: input.objetivoId },

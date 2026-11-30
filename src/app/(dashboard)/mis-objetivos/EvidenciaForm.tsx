@@ -44,7 +44,7 @@ export function EvidenciaForm({
   return (
     <div className="flex flex-col gap-2 rounded-md border border-iib-primary/30 bg-iib-primary/[0.04] p-3.5">
       <label className="text-xs font-bold uppercase tracking-wide text-iib-primary" htmlFor={`evidencia-${objetivoId}`}>
-        Acciones realizadas · antes del seguimiento {numero}
+        Acciones realizadas · seguimiento {numero}
       </label>
       <p className="text-xs text-iib-secondary">{indicacion}</p>
       <textarea

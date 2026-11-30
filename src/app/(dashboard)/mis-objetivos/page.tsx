@@ -51,7 +51,7 @@ export default async function MisObjetivosPage({
   const { periodo, franjas, nombreJefe, individuales, gerencia, indicadoresTotal } = datos;
   const cronograma = await obtenerCronograma(periodo.id);
 
-  // Evidencias realizadas: solo se escriben antes de cada seguimiento.
+  // Acciones realizadas: se escriben antes de cada seguimiento y mientras esté en curso.
   const ventana = ventanaEvidencia(franjas);
   const ventanaUI: VentanaEvidenciaUI = ventana.abierta
     ? { abierta: true, numero: ventana.seguimiento.numero, indicacion: textoVentanaAbierta(ventana) }

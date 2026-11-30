@@ -189,7 +189,7 @@ function TarjetaDesempeno({
           />
           <p className="text-xs text-iib-secondary">
             Se llena desde el principio, al proponer el objetivo. Lo que vas haciendo (las acciones realizadas) lo
-            registras después, antes de cada seguimiento.
+            registras después, antes y durante cada seguimiento.
           </p>
         </div>
 
