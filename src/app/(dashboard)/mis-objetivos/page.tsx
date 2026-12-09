@@ -250,7 +250,7 @@ export default async function MisObjetivosPage({
                   <>
                     <div className="flex flex-col gap-4">
                       {individuales.map((objetivo, indice) => (
-                        <ObjetivoIndividualCard key={objetivo.id} objetivo={objetivo} numero={indice + 1} ventanaEvidencia={ventanaUI} />
+                        <ObjetivoIndividualCard key={objetivo.id} objetivo={objetivo} numero={indice + 1} ventanaEvidencia={ventanaUI} puedeEditarLink />
                       ))}
                     </div>
                     <p className="text-sm font-medium text-iib-foreground">
@@ -262,7 +262,7 @@ export default async function MisObjetivosPage({
               ) : (
                 <div className="flex flex-col gap-4">
                   {(categoria === "desempeno" ? desempeno : desarrollo).map((objetivo, indice) => (
-                    <ObjetivoIndividualCard key={objetivo.id} objetivo={objetivo} numero={indice + 1} ventanaEvidencia={ventanaUI} />
+                    <ObjetivoIndividualCard key={objetivo.id} objetivo={objetivo} numero={indice + 1} ventanaEvidencia={ventanaUI} puedeEditarLink />
                   ))}
                 </div>
               )}

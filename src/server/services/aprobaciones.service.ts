@@ -1,4 +1,6 @@
 import { db } from "@/server/db";
+import { normalizarEnlace } from "@/lib/enlace";
+import { LARGO_MAX } from "@/lib/largos-objetivo";
 import { CANTIDAD_DESARROLLO_ACTIVA, FILTRO_OBJETIVOS_ACTIVOS, PESO_TOTAL_INDIVIDUALES } from "@/lib/objetivos-config";
 import { CANTIDAD_OBJETIVOS_DESEMPENO } from "@/server/services/calculo-notas";
 import { obtenerPeriodoActual } from "@/server/services/periodos.service";
@@ -186,4 +188,41 @@ export async function devolverObjetivosIndividuales(
   if (resultado.count === 0) {
     throw new ErrorAprobacion("Este colaborador no tiene objetivos pendientes de aprobación.");
   }
+}
+
+// El colaborador puede corregir el link del repositorio de sus metas cuando quiera mientras el
+// periodo siga abierto, sin volver a proponerlas (el link es solo para consultar las evidencias:
+// no cambia lo que el jefe aprobó). Con `todas` se aplica a sus 4 metas de desempeño de una vez.
+export async function actualizarLinkRepositorio(input: {
+  usuarioId: string;
+  objetivoId: string;
+  link: string;
+  todas: boolean;
+}) {
+  const objetivo = await db.objetivo.findUnique({ where: { id: input.objetivoId }, include: { periodo: true } });
+  if (!objetivo || objetivo.nivel !== "INDIVIDUAL") throw new ErrorAprobacion("El objetivo no existe.");
+  if (objetivo.usuarioId !== input.usuarioId) {
+    throw new ErrorAprobacion("Solo puedes cambiar el link de tus propias metas.");
+  }
+  if (objetivo.periodo.estado !== "ABIERTO") throw new ErrorAprobacion("El periodo no está abierto.");
+  if (objetivo.estadoAprobacion === "DEVUELTO") {
+    throw new ErrorAprobacion("Esta meta fue devuelta: corrige el link al volver a enviar la propuesta.");
+  }
+
+  const link = normalizarEnlace(input.link);
+  if (link.length > LARGO_MAX.link) {
+    throw new ErrorAprobacion(`El link del repositorio no puede tener más de ${LARGO_MAX.link} caracteres.`);
+  }
+
+  const donde = input.todas
+    ? {
+        periodoId: objetivo.periodoId,
+        nivel: "INDIVIDUAL" as const,
+        usuarioId: input.usuarioId,
+        tipoIndividual: "DESEMPENO" as const,
+        estadoAprobacion: { not: "DEVUELTO" as const },
+      }
+    : { id: objetivo.id };
+  const resultado = await db.objetivo.updateMany({ where: donde, data: { linkRepositorio: link || null } });
+  return { actualizadas: resultado.count, link };
 }

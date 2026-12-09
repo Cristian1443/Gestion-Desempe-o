@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EnlaceRepositorio } from "@/components/EnlaceRepositorio";
+import { EditarLinkRepositorio } from "./EditarLinkRepositorio";
 import { EvidenciasLista } from "@/components/EvidenciasLista";
 import { formatearPuntos, puntosDeAvance, ultimoPorcentaje } from "@/lib/avance";
 import { formatearFecha as formatearFechaBase } from "@/lib/fecha";
@@ -265,10 +266,13 @@ export function ObjetivoIndividualCard({
   objetivo,
   numero,
   ventanaEvidencia,
+  puedeEditarLink = false,
 }: {
   objetivo: ObjetivoVista;
   numero: number;
   ventanaEvidencia?: VentanaEvidenciaUI;
+  // Solo en "Metas individuales" del dueño: puede corregir el link del repositorio cuando quiera.
+  puedeEditarLink?: boolean;
 }) {
   const encabezado = (
     <div className="flex items-start justify-between gap-3">
@@ -334,7 +338,11 @@ export function ObjetivoIndividualCard({
         <p className="text-xs font-bold uppercase tracking-wide text-iib-secondary">Fórmula del indicador</p>
         <p className="text-sm leading-relaxed">{objetivo.indicador}</p>
       </div>
-      {objetivo.linkRepositorio && <EnlaceRepositorio link={objetivo.linkRepositorio} />}
+      {puedeEditarLink && objetivo.estadoAprobacion !== "DEVUELTO" ? (
+        <EditarLinkRepositorio objetivoId={objetivo.id} linkActual={objetivo.linkRepositorio ?? ""} />
+      ) : (
+        objetivo.linkRepositorio && <EnlaceRepositorio link={objetivo.linkRepositorio} />
+      )}
     </div>
   );
 
