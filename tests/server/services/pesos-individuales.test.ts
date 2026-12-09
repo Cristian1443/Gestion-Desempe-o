@@ -12,6 +12,7 @@ import {
   PESO_OBJETIVO_CORPORATIVO,
   PESO_OBJETIVO_GERENCIA,
 } from "@/server/services/calculo-notas";
+import { esEnlaceWeb, normalizarEnlace } from "@/lib/enlace";
 import { resumirResultados } from "@/server/services/consolidado.service";
 import { proponerObjetivosSchema } from "@/server/validations/aprobacion.schema";
 
@@ -142,19 +143,33 @@ describe("largo de los textos de una meta", () => {
   });
 });
 
-describe("link del repositorio", () => {
+describe("link del repositorio: se arregla en vez de rechazarse", () => {
   const con = (link: string) => desempeno(4).map((o, i) => (i === 0 ? { ...o, linkRepositorio: link } : o));
+  const guardado = (link: string) => {
+    const r = proponerObjetivosSchema.safeParse({ objetivos: con(link) });
+    expect(r.success).toBe(true);
+    return r.success ? (r.data.objetivos[0] as { linkRepositorio?: string }).linkRepositorio : undefined;
+  };
 
-  it("acepta un enlace completo o vacío", () => {
-    expect(proponerObjetivosSchema.safeParse({ objetivos: con("https://investinbogota.sharepoint.com/:f:/s/Oficina/abc?e=xyz") }).success).toBe(true);
-    expect(proponerObjetivosSchema.safeParse({ objetivos: con("") }).success).toBe(true);
+  it("deja pasar un enlace completo tal cual y acepta el campo vacío", () => {
+    expect(guardado("https://investinbogota.sharepoint.com/:f:/s/Oficina/abc?e=xyz")).toBe("https://investinbogota.sharepoint.com/:f:/s/Oficina/abc?e=xyz");
+    expect(guardado("")).toBeUndefined();
   });
 
-  it("rechaza un texto suelto o un enlace sin https://, que se abriría como ruta de la plataforma", () => {
-    for (const malo of ["Carpeta de evidencias", "investinbogota.sharepoint.com/sites/Oficina", "https://con espacios.com/a"]) {
-      const r = proponerObjetivosSchema.safeParse({ objetivos: con(malo) });
-      expect(r.success).toBe(false);
-      if (!r.success) expect(r.error.issues[0]?.message).toContain("https://");
-    }
+  it("le pone https:// a una dirección sin protocolo, codifica espacios y quita <> o comillas", () => {
+    expect(guardado("investinbogota.sharepoint.com/sites/Oficina")).toBe("https://investinbogota.sharepoint.com/sites/Oficina");
+    expect(guardado("  <https://investinbogota.sharepoint.com/sites/Mi carpeta/Gestión>  ")).toBe("https://investinbogota.sharepoint.com/sites/Mi%20carpeta/Gestión");
+    expect(guardado('"https://a.com/x"')).toBe("https://a.com/x");
+  });
+
+  it("un texto que no es un enlace se guarda como texto, sin bloquear el envío", () => {
+    expect(guardado("Carpeta de evidencias en SharePoint")).toBe("Carpeta de evidencias en SharePoint");
+  });
+});
+
+describe("normalizarEnlace / esEnlaceWeb", () => {
+  it("solo trata como enlace lo que empieza por http(s):// y no tiene espacios", () => {
+    expect(esEnlaceWeb(normalizarEnlace("investinbogota.sharepoint.com/x"))).toBe(true);
+    expect(esEnlaceWeb(normalizarEnlace("Carpeta de evidencias"))).toBe(false);
   });
 });

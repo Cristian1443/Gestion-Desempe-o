@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EnlaceRepositorio } from "@/components/EnlaceRepositorio";
 import { EvidenciasLista } from "@/components/EvidenciasLista";
 import { formatearPuntos, puntosDeAvance, ultimoPorcentaje } from "@/lib/avance";
 import { formatearFecha as formatearFechaBase } from "@/lib/fecha";
@@ -333,16 +334,7 @@ export function ObjetivoIndividualCard({
         <p className="text-xs font-bold uppercase tracking-wide text-iib-secondary">Fórmula del indicador</p>
         <p className="text-sm leading-relaxed">{objetivo.indicador}</p>
       </div>
-      {objetivo.linkRepositorio && (
-        <a
-          href={objetivo.linkRepositorio}
-          target="_blank"
-          rel="noreferrer"
-          className="w-fit text-sm font-medium text-iib-primary underline"
-        >
-          Repositorio de evidencias
-        </a>
-      )}
+      {objetivo.linkRepositorio && <EnlaceRepositorio link={objetivo.linkRepositorio} />}
     </div>
   );
 

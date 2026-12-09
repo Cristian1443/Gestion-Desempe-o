@@ -226,7 +226,7 @@ function TarjetaDesempeno({
             className={estiloInput}
           />
           <p className="text-xs text-iib-secondary">
-            Pega el enlace completo (empieza por https://). En SharePoint usa «Compartir» y elige «Personas de Invest in
+            Pega el enlace de tu carpeta (es opcional). En SharePoint usa «Compartir» y elige «Personas de Invest in
             Bogotá»: si lo compartes solo con personas específicas o «con acceso existente», quien no esté en esa lista no
             podrá abrirlo.
           </p>

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CODIGOS_LINEA_ESTRATEGICA } from "@/lib/lineas-estrategicas";
+import { normalizarEnlace } from "@/lib/enlace";
 import { LARGO_MAX } from "@/lib/largos-objetivo";
 import { CANTIDAD_DESARROLLO_ACTIVA, PESO_TOTAL_INDIVIDUALES } from "@/lib/objetivos-config";
 import { CANTIDAD_OBJETIVOS_DESEMPENO } from "@/server/services/calculo-notas";
@@ -23,14 +24,10 @@ const camposComunesObjetivoIndividual = {
     .string()
     .trim()
     .max(LARGO_MAX.link, largoMax("El link del repositorio", LARGO_MAX.link))
-    // Un texto suelto (o un enlace sin https://) se abriría como una ruta de la propia plataforma y
-    // daría "el enlace no existe": se exige un enlace completo.
-    .refine(
-      (v) => v === "" || /^https?:\/\/\S+$/i.test(v),
-      "El link del repositorio debe ser un enlace completo que empiece por https:// (sin espacios).",
-    )
     .optional()
-    .transform((v) => (v ? v : undefined)),
+    // No se rechaza: se arregla lo que se pueda (https://, espacios) y, si no es un enlace, se
+    // guarda como texto y se muestra como texto (ver lib/enlace.ts).
+    .transform((v) => (v ? normalizarEnlace(v) || undefined : undefined)),
 };
 
 export const objetivoDesempenoSchema = z.object({

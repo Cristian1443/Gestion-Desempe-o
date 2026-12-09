@@ -9,6 +9,7 @@ import { CumplimientoLectura } from "@/components/CumplimientoLectura";
 import type { FranjaUI } from "@/lib/franja-ui";
 import { Avatar } from "@/components/Avatar";
 import { avancePonderado, formatearPuntos, puntosDeAvance, ultimoPorcentaje } from "@/lib/avance";
+import { EnlaceRepositorio } from "@/components/EnlaceRepositorio";
 import { EvidenciasLista } from "@/components/EvidenciasLista";
 import { CalificacionFinalControl } from "./CalificacionFinalControl";
 
@@ -195,16 +196,7 @@ function DetalleObjetivo({ objetivo }: { objetivo: ObjetivoEquipoVista }) {
         <p className="text-[0.7rem] font-bold uppercase tracking-wide text-iib-secondary">Fórmula del indicador</p>
         <p className="text-sm leading-relaxed">{objetivo.indicador}</p>
       </div>
-      {objetivo.linkRepositorio && (
-        <a
-          href={objetivo.linkRepositorio}
-          target="_blank"
-          rel="noreferrer"
-          className="w-fit text-sm font-medium text-iib-primary underline"
-        >
-          Repositorio de evidencias
-        </a>
-      )}
+      {objetivo.linkRepositorio && <EnlaceRepositorio link={objetivo.linkRepositorio} />}
     </div>
   );
 }
