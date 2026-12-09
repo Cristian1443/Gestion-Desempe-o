@@ -23,6 +23,12 @@ const camposComunesObjetivoIndividual = {
     .string()
     .trim()
     .max(LARGO_MAX.link, largoMax("El link del repositorio", LARGO_MAX.link))
+    // Un texto suelto (o un enlace sin https://) se abriría como una ruta de la propia plataforma y
+    // daría "el enlace no existe": se exige un enlace completo.
+    .refine(
+      (v) => v === "" || /^https?:\/\/\S+$/i.test(v),
+      "El link del repositorio debe ser un enlace completo que empiece por https:// (sin espacios).",
+    )
     .optional()
     .transform((v) => (v ? v : undefined)),
 };

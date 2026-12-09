@@ -141,3 +141,20 @@ describe("largo de los textos de una meta", () => {
     if (!r.success) expect(r.error.issues[0]?.message).toBe("La fórmula del indicador no puede tener más de 3000 caracteres.");
   });
 });
+
+describe("link del repositorio", () => {
+  const con = (link: string) => desempeno(4).map((o, i) => (i === 0 ? { ...o, linkRepositorio: link } : o));
+
+  it("acepta un enlace completo o vacío", () => {
+    expect(proponerObjetivosSchema.safeParse({ objetivos: con("https://investinbogota.sharepoint.com/:f:/s/Oficina/abc?e=xyz") }).success).toBe(true);
+    expect(proponerObjetivosSchema.safeParse({ objetivos: con("") }).success).toBe(true);
+  });
+
+  it("rechaza un texto suelto o un enlace sin https://, que se abriría como ruta de la plataforma", () => {
+    for (const malo of ["Carpeta de evidencias", "investinbogota.sharepoint.com/sites/Oficina", "https://con espacios.com/a"]) {
+      const r = proponerObjetivosSchema.safeParse({ objetivos: con(malo) });
+      expect(r.success).toBe(false);
+      if (!r.success) expect(r.error.issues[0]?.message).toContain("https://");
+    }
+  });
+});
